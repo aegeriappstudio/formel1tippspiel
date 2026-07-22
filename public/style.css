@@ -140,7 +140,7 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(
 }
 .race-row:hover { border-color: var(--accent); }
 .race-row.past { opacity: 0.75; }
-.race-row .flag { width: 42px; height: 26px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+.flag { width: 42px; height: 26px; object-fit: cover; border-radius: 4px; flex-shrink: 0; vertical-align: middle; }
 .race-row .race-name { font-weight: 700; }
 .race-row .race-date { color: var(--muted); font-size: 0.85rem; }
 .race-row .race-main { flex: 1; min-width: 0; }

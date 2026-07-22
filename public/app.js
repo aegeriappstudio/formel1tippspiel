@@ -141,7 +141,7 @@ async function enterApp() {
 /* ---------- Rennkalender ---------- */
 
 function meetingStatus(m) {
-  const now = new Date().toISOString();
+  if (m.sessions && m.sessions.length && m.sessions.every((s) => s.is_cancelled)) return 'cancelled';
   const raceLock = m.locks.podium;
   if (m.results.Race) return 'finished';
   if (raceLock && raceLock.locked) return 'running';
@@ -205,7 +205,9 @@ function renderRaces() {
     const status = meetingStatus(m);
     const badges = [];
     if (m.has_sprint) badges.push('<span class="badge sprint">Sprint</span>');
-    if (status === 'finished') {
+    if (status === 'cancelled') {
+      badges.push('<span class="badge">Abgesagt</span>');
+    } else if (status === 'finished') {
       const pts = m.my_score ? m.my_score.total : 0;
       badges.push(`<span class="badge gold">${pts} Pkt.</span>`);
     } else if (status === 'running') {
@@ -218,7 +220,7 @@ function renderRaces() {
       badges.push('<span class="badge warn">Tipp fehlt</span>');
     }
     return `
-      <div class="race-row ${status === 'finished' ? 'past' : ''}" onclick="openRace(${m.meeting_key})">
+      <div class="race-row ${status === 'finished' || status === 'cancelled' ? 'past' : ''}" onclick="openRace(${m.meeting_key})">
         ${flagImg(m)}
         <div class="race-main">
           <div class="race-name">${esc(m.name)}</div>
@@ -253,8 +255,9 @@ async function openRace(meetingKey) {
       </div>`;
   };
 
+  const cancelled = data.sessions.length > 0 && data.sessions.every((s) => s.is_cancelled);
   const sessionRows = data.sessions
-    .map((s) => `<tr><td>${esc(s.session_name)}</td><td>${fmtDate(s.date_start)}</td></tr>`)
+    .map((s) => `<tr><td>${esc(s.session_name)}</td><td>${fmtDate(s.date_start)}${s.is_cancelled ? ' <span class="badge warn">abgesagt</span>' : ''}</td></tr>`)
     .join('');
 
   // Ergebnisse
@@ -299,6 +302,7 @@ async function openRace(meetingKey) {
       <table style="max-width:420px">${sessionRows}</table>
     </div>
 
+    ${cancelled ? '<div class="card"><p class="muted" style="margin:0">🚫 Dieses Rennwochenende wurde abgesagt — hier gibt es nichts zu tippen.</p></div>' : `
     <div class="card">
       <h2>🎯 Dein Tipp</h2>
       <div class="tip-grid">
@@ -310,7 +314,7 @@ async function openRace(meetingKey) {
       </div>
       <p id="tip-msg"></p>
       <button class="primary" id="btn-save-tip">Tipp speichern</button>
-    </div>
+    </div>`}
 
     ${resultsHtml ? `<div class="card">${resultsHtml}</div>` : ''}
 
@@ -326,7 +330,7 @@ async function openRace(meetingKey) {
       <p class="muted" style="margin-bottom:0">🔒 Verdeckte Tipps werden sichtbar, sobald die jeweilige Frist abgelaufen ist.</p>
     </div>`;
 
-  $('#btn-save-tip').addEventListener('click', async () => {
+  $('#btn-save-tip')?.addEventListener('click', async () => {
     const msg = $('#tip-msg');
     msg.className = '';
     const body = { meeting_key: meetingKey };
