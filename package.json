@@ -1,0 +1,14 @@
+{
+  "name": "formel1-tippspiel",
+  "version": "1.0.0",
+  "description": "Formel-1-Tippspiel mit automatischer Auswertung über die OpenF1-API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

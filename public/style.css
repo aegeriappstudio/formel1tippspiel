@@ -1,0 +1,195 @@
+:root {
+  --bg: #15151e;
+  --bg-card: #1f1f2b;
+  --bg-inset: #292937;
+  --border: #38384a;
+  --text: #f0f0f5;
+  --muted: #9898ab;
+  --accent: #e10600;
+  --accent-soft: #ff4d47;
+  --green: #27c26c;
+  --gold: #ffd34d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--accent-soft); }
+
+header {
+  background: linear-gradient(90deg, #1a1a24, #26141a);
+  border-bottom: 3px solid var(--accent);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0.7rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+h1 { font-size: 1.25rem; margin: 0; white-space: nowrap; }
+#season-label { color: var(--accent-soft); }
+
+nav { display: flex; gap: 0.4rem; flex: 1; }
+
+.nav-btn {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--muted);
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { background: var(--bg-inset); color: var(--text); border-color: var(--border); }
+
+#user-box { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
+#user-name { font-weight: 600; }
+
+main { flex: 1; max-width: 1000px; margin: 0 auto; padding: 1.2rem 1rem 3rem; width: 100%; }
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.error { color: var(--accent-soft); font-weight: 600; }
+.success { color: var(--green); font-weight: 600; }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1rem;
+}
+
+button {
+  font-family: inherit;
+  font-size: 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  color: var(--text);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+button.primary:hover { background: #c00500; }
+button.small { font-size: 0.8rem; padding: 0.3rem 0.7rem; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Auth */
+.auth-card { max-width: 380px; margin: 3rem auto; }
+.auth-card form { display: flex; flex-direction: column; gap: 0.9rem; }
+.auth-card label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; color: var(--muted); }
+
+input, select {
+  font-family: inherit;
+  font-size: 1rem;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
+/* Nächstes Rennen Banner */
+#next-race-banner .card {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, #26141a, var(--bg-card));
+}
+.countdown { font-size: 1.5rem; font-weight: 800; color: var(--accent-soft); font-variant-numeric: tabular-nums; }
+
+/* Rennen-Liste */
+.race-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 0.55rem;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.race-row:hover { border-color: var(--accent); }
+.race-row.past { opacity: 0.75; }
+.race-row .flag { width: 42px; height: 26px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+.race-row .race-name { font-weight: 700; }
+.race-row .race-date { color: var(--muted); font-size: 0.85rem; }
+.race-row .race-main { flex: 1; min-width: 0; }
+.race-row .badges { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: flex-end; }
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+  background: var(--bg-inset);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.badge.ok { background: rgba(39, 194, 108, 0.15); color: var(--green); }
+.badge.warn { background: rgba(225, 6, 0, 0.18); color: var(--accent-soft); }
+.badge.gold { background: rgba(255, 211, 77, 0.15); color: var(--gold); }
+.badge.sprint { background: rgba(122, 92, 255, 0.2); color: #ab97ff; }
+
+/* Tippformular */
+.tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+.tip-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.tip-field select { width: 100%; }
+.tip-field .lock-info { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+.tip-field.locked select { opacity: 0.55; }
+
+/* Ergebnis / Tipps Tabellen */
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+tr:last-child td { border-bottom: none; }
+.points-table td:last-child { text-align: right; }
+
+.driver-chip { display: inline-flex; align-items: center; gap: 0.4rem; }
+.team-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+.pos-1 { color: var(--gold); font-weight: 800; }
+.pos-2 { color: #c0c0c0; font-weight: 700; }
+.pos-3 { color: #cd7f32; font-weight: 700; }
+
+.rules li { margin-bottom: 0.5rem; line-height: 1.5; }
+
+.rank-1 td { color: var(--gold); font-weight: 800; }
+.leader-total { font-size: 1.05rem; font-weight: 800; }
+
+h2 { margin-top: 0; }
+h3 { margin: 1.4rem 0 0.6rem; }
+
+@media (max-width: 600px) {
+  .race-row .badges { display: none; }
+  .header-inner { gap: 0.5rem; }
+}

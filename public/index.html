@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🏎️ F1 Tippspiel</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>🏎️ F1 Tippspiel <span id="season-label"></span></h1>
+      <nav id="nav" class="hidden">
+        <button data-view="races" class="nav-btn active">Rennen</button>
+        <button data-view="leaderboard" class="nav-btn">Rangliste</button>
+        <button data-view="rules" class="nav-btn">Regeln</button>
+      </nav>
+      <div id="user-box" class="hidden">
+        <span id="user-name"></span>
+        <button id="btn-sync" class="small hidden" title="Daten von OpenF1 aktualisieren">🔄 Sync</button>
+        <button id="btn-logout" class="small">Abmelden</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Login / Registrierung -->
+    <section id="view-auth" class="view">
+      <div class="card auth-card">
+        <h2 id="auth-title">Anmelden</h2>
+        <form id="auth-form">
+          <label>Name<input id="auth-name" autocomplete="username" required maxlength="30"></label>
+          <label>Passwort<input id="auth-pass" type="password" autocomplete="current-password" required minlength="6"></label>
+          <p class="error hidden" id="auth-error"></p>
+          <button type="submit" class="primary" id="auth-submit">Anmelden</button>
+        </form>
+        <p class="muted">
+          <span id="auth-switch-text">Noch kein Konto?</span>
+          <a href="#" id="auth-switch">Jetzt registrieren</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Rennkalender -->
+    <section id="view-races" class="view hidden">
+      <div id="next-race-banner"></div>
+      <div id="races-list"></div>
+    </section>
+
+    <!-- Renn-Detail -->
+    <section id="view-race-detail" class="view hidden">
+      <button id="btn-back" class="small">← Zurück zum Kalender</button>
+      <div id="race-detail"></div>
+    </section>
+
+    <!-- Rangliste -->
+    <section id="view-leaderboard" class="view hidden">
+      <div class="card">
+        <h2>🏆 Rangliste</h2>
+        <div id="leaderboard"></div>
+      </div>
+    </section>
+
+    <!-- Regeln -->
+    <section id="view-rules" class="view hidden">
+      <div class="card">
+        <h2>📖 Regeln &amp; Punkte</h2>
+        <ul class="rules">
+          <li>Pro Rennwochenende tippst du die <strong>Pole-Position</strong> und das <strong>Podium</strong> (P1, P2, P3). An Sprint-Wochenenden zusätzlich den <strong>Sprint-Sieger</strong>.</li>
+          <li>Tippfristen: Pole bis zum Start des Qualifyings, Sprint-Sieger bis zum Sprint-Start, Podium bis zum Rennstart. Danach ist das jeweilige Feld gesperrt.</li>
+          <li>Die Tipps der anderen siehst du erst, wenn die jeweilige Frist abgelaufen ist.</li>
+          <li>Ergebnisse werden automatisch von <a href="https://openf1.org" target="_blank" rel="noopener">OpenF1</a> geholt und ausgewertet.</li>
+        </ul>
+        <h3>Punkte</h3>
+        <table class="points-table">
+          <tr><td>Fahrer auf exakt richtiger Podiumsposition</td><td><strong>5 Punkte</strong> (pro Position)</td></tr>
+          <tr><td>Fahrer auf dem Podium, aber falsche Position</td><td><strong>2 Punkte</strong></td></tr>
+          <tr><td>Pole-Position richtig</td><td><strong>3 Punkte</strong></td></tr>
+          <tr><td>Sprint-Sieger richtig</td><td><strong>3 Punkte</strong></td></tr>
+        </table>
+        <p class="muted">Maximal pro normalem Wochenende: 18 Punkte · pro Sprint-Wochenende: 21 Punkte</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="last-sync"></span> · Daten: <a href="https://openf1.org" target="_blank" rel="noopener">OpenF1 API</a>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
