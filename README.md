@@ -52,7 +52,9 @@ Das Punktesystem lässt sich in `src/scoring.js` (Konstante `POINTS`) anpassen.
 - **Frontend:** Vanilla-JS-Single-Page-App (`public/`)
 - **Datenquelle:** [OpenF1 API](https://openf1.org/docs) — Kalender (`/meetings`, `/sessions`),
   Fahrer (`/drivers`), Ergebnisse (`/session_result`)
-- **Datenbank:** SQLite-Datei unter `data/tippspiel.sqlite`
+- **Datenbank:** lokal eine SQLite-Datei unter `data/tippspiel.sqlite`;
+  alternativ [Turso/libSQL](https://turso.tech) via `TURSO_DATABASE_URL` +
+  `TURSO_AUTH_TOKEN` (fürs Gratis-Hosting ohne persistente Disk)
 - Sessions/Passwörter: HMAC-signierte Cookies + scrypt-Hashes (nur Node-Bordmittel)
 
 ## Tests
@@ -64,26 +66,41 @@ npm test
 Startet den Server auf einem Testport und prüft Registrierung, Login,
 Tippabgabe, Fristen-Sperren, Auswertung und Rangliste.
 
-## Deployment auf Render.com (empfohlen)
+## Gratis-Deployment: Render Free + Turso (empfohlen)
 
-Das Repo enthält eine fertige `render.yaml` (Blueprint) mit persistentem
-Speicher für die Datenbank. So geht's:
+Komplett kostenlos, keine Kreditkarte nötig. Die Daten liegen in einer
+kostenlosen [Turso](https://turso.tech)-Cloud-Datenbank (SQLite-kompatibel),
+weil der Render-Free-Plan keinen persistenten Speicher hat.
+
+**Schritt 1 — Turso-Datenbank anlegen (~2 Minuten):**
+
+1. Auf [turso.tech](https://turso.tech) mit GitHub einloggen (Free-Plan).
+2. Im Dashboard eine neue Datenbank erstellen (Name egal, z. B. `tippspiel`).
+3. Zwei Werte kopieren: die **Datenbank-URL** (`libsql://…turso.io`) und ein
+   **Auth-Token** (im Dashboard unter „Generate Token" erzeugen).
+
+**Schritt 2 — App auf Render deployen:**
 
 1. Konto auf [render.com](https://render.com) erstellen (Login mit GitHub).
 2. Im Dashboard **New → Blueprint** wählen.
 3. Dieses GitHub-Repo (`formel1tippspiel`) verbinden und auswählen.
-4. Render liest die `render.yaml` und zeigt den Service an → **Apply** klicken.
+4. Render liest die `render.yaml` und fragt nach `TURSO_DATABASE_URL` und
+   `TURSO_AUTH_TOKEN` → die Werte aus Schritt 1 eintragen → **Apply**.
 5. Nach ein paar Minuten läuft die App unter
    `https://formel1-tippspiel.onrender.com` (URL steht im Dashboard) —
-   HTTPS inklusive. Diesen Link einfach an die Kollegen schicken.
+   HTTPS inklusive. Diesen Link an die Kollegen schicken.
 
-Wichtig:
+Gut zu wissen:
 
-- Der **Starter-Plan** (ca. 7 $/Monat) ist nötig, weil die SQLite-Datenbank
-  eine persistente Disk braucht. Auf dem Free-Plan gehen bei jedem Neustart
-  alle Tipps und Konten verloren.
+- **Free-Plan-Kompromiss:** Nach 15 Minuten ohne Besucher schläft die App ein;
+  der erste Aufruf danach dauert ~30–60 Sekunden. Die Daten sind davon nicht
+  betroffen (liegen bei Turso). Wer das vermeiden will, richtet bei
+  [cron-job.org](https://cron-job.org) (gratis) einen Ping alle 10 Minuten
+  auf die App-URL ein — die 750 Gratis-Stunden pro Monat reichen für 24/7.
 - Jeder Push auf den verbundenen Branch deployt automatisch neu.
 - **Als Erstes selbst registrieren** — der erste Benutzer wird Admin.
+- Ohne `TURSO_DATABASE_URL` nutzt die App automatisch eine lokale
+  SQLite-Datei — lokal ist also weiterhin kein `npm install` nötig.
 
 ## Alternative: Docker (eigener Server / VPS / Firmenserver)
 

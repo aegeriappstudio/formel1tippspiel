@@ -2,16 +2,18 @@ services:
   - type: web
     name: formel1-tippspiel
     runtime: node
-    plan: starter
-    buildCommand: echo "kein Build noetig"
+    plan: free
+    buildCommand: npm install --omit=dev
     startCommand: node server.js
     healthCheckPath: /
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: DATA_DIR
-        value: /var/data
-    disk:
-      name: tippspiel-data
-      mountPath: /var/data
-      sizeGB: 1
+      - key: SESSION_SECRET
+        generateValue: true
+      # Turso-Zugangsdaten: im Render-Dashboard eintragen (sync: false = wird
+      # beim Deployment abgefragt und nicht im Repo gespeichert)
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

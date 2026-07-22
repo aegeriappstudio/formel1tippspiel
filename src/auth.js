@@ -2,12 +2,15 @@
 const crypto = require('node:crypto');
 const path = require('node:path');
 const fs = require('node:fs');
-const { db, DATA_DIR } = require('./db');
+const { q, DATA_DIR } = require('./db');
 
-// Persistentes Server-Secret für signierte Session-Cookies
+// Persistentes Server-Secret für signierte Session-Cookies:
+// per Umgebungsvariable (Hosting ohne persistente Disk) oder aus Datei
 const SECRET_FILE = path.join(DATA_DIR, 'secret.key');
 let SECRET;
-if (fs.existsSync(SECRET_FILE)) {
+if (process.env.SESSION_SECRET) {
+  SECRET = process.env.SESSION_SECRET;
+} else if (fs.existsSync(SECRET_FILE)) {
   SECRET = fs.readFileSync(SECRET_FILE, 'utf8').trim();
 } else {
   SECRET = crypto.randomBytes(32).toString('hex');
@@ -63,10 +66,10 @@ function parseCookies(req) {
   return out;
 }
 
-function getUser(req) {
+async function getUser(req) {
   const uid = verifySessionToken(parseCookies(req).session);
   if (!uid) return null;
-  return db.prepare('SELECT id, name, is_admin FROM users WHERE id = ?').get(uid) || null;
+  return (await q.get('SELECT id, name, is_admin FROM users WHERE id = ?', [uid])) || null;
 }
 
 function sessionCookie(token) {

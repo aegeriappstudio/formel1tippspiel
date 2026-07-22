@@ -2,6 +2,7 @@
 const http = require('node:http');
 const path = require('node:path');
 const fs = require('node:fs');
+const { ready } = require('./src/db');
 const { handleApi } = require('./src/api');
 const { startSyncLoop, SEASON } = require('./src/openf1');
 
@@ -36,7 +37,12 @@ const server = http.createServer((req, res) => {
   serveStatic(res, pathname);
 });
 
-server.listen(PORT, () => {
-  console.log(`🏎️  Formel-1-Tippspiel (Saison ${SEASON}) läuft auf http://localhost:${PORT}`);
-  startSyncLoop();
+ready.then(() => {
+  server.listen(PORT, () => {
+    console.log(`🏎️  Formel-1-Tippspiel (Saison ${SEASON}) läuft auf http://localhost:${PORT}`);
+    startSyncLoop();
+  });
+}).catch((err) => {
+  console.error('Datenbank-Initialisierung fehlgeschlagen:', err);
+  process.exit(1);
 });

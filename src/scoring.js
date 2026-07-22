@@ -1,5 +1,5 @@
 'use strict';
-const { db } = require('./db');
+const { q } = require('./db');
 
 // Punktesystem
 const POINTS = {
@@ -9,12 +9,12 @@ const POINTS = {
   sprint: 3,        // Sprint-Sieger richtig getippt
 };
 
-function getResultPositions(meetingKey, sessionName) {
-  const row = db.prepare(`
+async function getResultPositions(meetingKey, sessionName) {
+  const row = await q.get(`
     SELECT r.payload FROM results r
     JOIN sessions s ON s.session_key = r.session_key
     WHERE s.meeting_key = ? AND s.session_name = ?
-  `).get(meetingKey, sessionName);
+  `, [meetingKey, sessionName]);
   if (!row) return null;
   const data = JSON.parse(row.payload);
   // Map: Position -> Fahrernummer (nur klassifizierte Fahrer)
@@ -58,29 +58,28 @@ function scoreTip(tip, raceResult, qualiResult, sprintResult) {
   return { pole, sprint, podium, total: pole + sprint + podium, breakdown };
 }
 
-function recomputeMeeting(meetingKey) {
-  const raceResult = getResultPositions(meetingKey, 'Race');
-  const qualiResult = getResultPositions(meetingKey, 'Qualifying');
-  const sprintResult = getResultPositions(meetingKey, 'Sprint');
+async function recomputeMeeting(meetingKey) {
+  const raceResult = await getResultPositions(meetingKey, 'Race');
+  const qualiResult = await getResultPositions(meetingKey, 'Qualifying');
+  const sprintResult = await getResultPositions(meetingKey, 'Sprint');
   if (!raceResult && !qualiResult && !sprintResult) return;
 
-  const tips = db.prepare('SELECT * FROM tips WHERE meeting_key = ?').all(meetingKey);
-  const upsert = db.prepare(`
-    INSERT INTO scores (user_id, meeting_key, points_pole, points_sprint, points_podium, total, breakdown)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(user_id, meeting_key) DO UPDATE SET
-      points_pole = excluded.points_pole, points_sprint = excluded.points_sprint,
-      points_podium = excluded.points_podium, total = excluded.total, breakdown = excluded.breakdown
-  `);
+  const tips = await q.all('SELECT * FROM tips WHERE meeting_key = ?', [meetingKey]);
   for (const tip of tips) {
     const s = scoreTip(tip, raceResult, qualiResult, sprintResult);
-    upsert.run(tip.user_id, meetingKey, s.pole, s.sprint, s.podium, s.total, JSON.stringify(s.breakdown));
+    await q.run(`
+      INSERT INTO scores (user_id, meeting_key, points_pole, points_sprint, points_podium, total, breakdown)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id, meeting_key) DO UPDATE SET
+        points_pole = excluded.points_pole, points_sprint = excluded.points_sprint,
+        points_podium = excluded.points_podium, total = excluded.total, breakdown = excluded.breakdown
+    `, [tip.user_id, meetingKey, s.pole, s.sprint, s.podium, s.total, JSON.stringify(s.breakdown)]);
   }
 }
 
-function recomputeAll() {
-  const meetings = db.prepare('SELECT DISTINCT meeting_key FROM tips').all();
-  for (const m of meetings) recomputeMeeting(m.meeting_key);
+async function recomputeAll() {
+  const meetings = await q.all('SELECT DISTINCT meeting_key FROM tips');
+  for (const m of meetings) await recomputeMeeting(m.meeting_key);
 }
 
 module.exports = { recomputeMeeting, recomputeAll, POINTS };

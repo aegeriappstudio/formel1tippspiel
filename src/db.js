@@ -1,17 +1,14 @@
 'use strict';
-const { DatabaseSync } = require('node:sqlite');
+// Datenbank-Adapter: lokal die eingebaute SQLite (node:sqlite, keine Abhängigkeiten),
+// oder Turso/libSQL wenn TURSO_DATABASE_URL gesetzt ist (fürs Gratis-Hosting,
+// wo es keinen persistenten lokalen Speicher gibt).
 const path = require('node:path');
 const fs = require('node:fs');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-const db = new DatabaseSync(path.join(DATA_DIR, 'tippspiel.sqlite'));
-
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
-
+const SCHEMA = `
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -89,6 +86,42 @@ db.exec(`
     key TEXT PRIMARY KEY,
     value TEXT
   );
-`);
+`;
 
-module.exports = { db, DATA_DIR };
+// Einheitliche async-Schnittstelle: q.all / q.get / q.run
+let q;
+let ready;
+
+if (process.env.TURSO_DATABASE_URL) {
+  const { createClient } = require('@libsql/client');
+  const client = createClient({
+    url: process.env.TURSO_DATABASE_URL,
+    authToken: process.env.TURSO_AUTH_TOKEN,
+  });
+  q = {
+    all: async (sql, args = []) => (await client.execute({ sql, args })).rows,
+    get: async (sql, args = []) => (await client.execute({ sql, args })).rows[0],
+    run: async (sql, args = []) => {
+      const r = await client.execute({ sql, args });
+      return { lastInsertRowid: Number(r.lastInsertRowid ?? 0), changes: r.rowsAffected };
+    },
+  };
+  ready = client.executeMultiple(SCHEMA);
+  console.log('[db] Turso/libSQL:', process.env.TURSO_DATABASE_URL.replace(/\/\/.*@/, '//'));
+} else {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(path.join(DATA_DIR, 'tippspiel.sqlite'));
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  db.exec(SCHEMA);
+  q = {
+    all: async (sql, args = []) => db.prepare(sql).all(...args),
+    get: async (sql, args = []) => db.prepare(sql).get(...args),
+    run: async (sql, args = []) => {
+      const r = db.prepare(sql).run(...args);
+      return { lastInsertRowid: Number(r.lastInsertRowid), changes: Number(r.changes) };
+    },
+  };
+  ready = Promise.resolve();
+}
+
+module.exports = { q, ready, DATA_DIR };

@@ -10,12 +10,12 @@ process.env.DATA_DIR = TMP;
 process.env.SEASON = '1999';
 process.env.PORT = '3999';
 
-const { db } = require('../src/db');
+const { q, ready } = require('../src/db');
 const { recomputeMeeting } = require('../src/scoring');
 
 const iso = (offsetHours) => new Date(Date.now() + offsetHours * 3600 * 1000).toISOString();
 
-function seed() {
+async function seed() {
   const drivers = [
     [1, 'Max Verstappen', 'VER', 'Red Bull Racing', '3671C6'],
     [16, 'Charles Leclerc', 'LEC', 'Ferrari', 'E8002D'],
@@ -23,27 +23,28 @@ function seed() {
     [81, 'Oscar Piastri', 'PIA', 'McLaren', 'FF8000'],
   ];
   for (const [num, name, acr, team, colour] of drivers) {
-    db.prepare('INSERT INTO drivers (year, driver_number, full_name, name_acronym, team_name, team_colour) VALUES (1999, ?, ?, ?, ?, ?)')
-      .run(num, name, acr, team, colour);
+    await q.run('INSERT INTO drivers (year, driver_number, full_name, name_acronym, team_name, team_colour) VALUES (1999, ?, ?, ?, ?, ?)',
+      [num, name, acr, team, colour]);
   }
 
-  db.prepare("INSERT INTO meetings (meeting_key, year, name, location, country_name, country_code, circuit_short_name, date_start) VALUES (900, 1999, 'Vergangenheit GP', 'Testhausen', 'Testland', 'TST', 'Testring', ?)").run(iso(-72));
-  db.prepare("INSERT INTO sessions (session_key, meeting_key, session_type, session_name, date_start, date_end) VALUES (901, 900, 'Qualifying', 'Qualifying', ?, ?)").run(iso(-50), iso(-49));
-  db.prepare("INSERT INTO sessions (session_key, meeting_key, session_type, session_name, date_start, date_end) VALUES (902, 900, 'Race', 'Race', ?, ?)").run(iso(-26), iso(-24));
+  await q.run("INSERT INTO meetings (meeting_key, year, name, location, country_name, country_code, circuit_short_name, date_start) VALUES (900, 1999, 'Vergangenheit GP', 'Testhausen', 'Testland', 'TST', 'Testring', ?)", [iso(-72)]);
+  await q.run("INSERT INTO sessions (session_key, meeting_key, session_type, session_name, date_start, date_end) VALUES (901, 900, 'Qualifying', 'Qualifying', ?, ?)", [iso(-50), iso(-49)]);
+  await q.run("INSERT INTO sessions (session_key, meeting_key, session_type, session_name, date_start, date_end) VALUES (902, 900, 'Race', 'Race', ?, ?)", [iso(-26), iso(-24)]);
 
-  db.prepare("INSERT INTO meetings (meeting_key, year, name, location, country_name, country_code, circuit_short_name, date_start) VALUES (910, 1999, 'Zukunft GP', 'Testhausen', 'Testland', 'TST', 'Testring', ?)").run(iso(24));
-  db.prepare("INSERT INTO sessions (session_key, meeting_key, session_type, session_name, date_start, date_end) VALUES (911, 910, 'Qualifying', 'Qualifying', ?, ?)").run(iso(24), iso(25));
-  db.prepare("INSERT INTO sessions (session_key, meeting_key, session_type, session_name, date_start, date_end) VALUES (912, 910, 'Race', 'Race', ?, ?)").run(iso(48), iso(50));
+  await q.run("INSERT INTO meetings (meeting_key, year, name, location, country_name, country_code, circuit_short_name, date_start) VALUES (910, 1999, 'Zukunft GP', 'Testhausen', 'Testland', 'TST', 'Testring', ?)", [iso(24)]);
+  await q.run("INSERT INTO sessions (session_key, meeting_key, session_type, session_name, date_start, date_end) VALUES (911, 910, 'Qualifying', 'Qualifying', ?, ?)", [iso(24), iso(25)]);
+  await q.run("INSERT INTO sessions (session_key, meeting_key, session_type, session_name, date_start, date_end) VALUES (912, 910, 'Race', 'Race', ?, ?)", [iso(48), iso(50)]);
 
   // Ergebnisse Vergangenheit: Pole = 16 | Rennen: 1., 16., 44.
   const quali = [{ position: 1, driver_number: 16 }, { position: 2, driver_number: 1 }, { position: 3, driver_number: 44 }];
   const race = [{ position: 1, driver_number: 1 }, { position: 2, driver_number: 16 }, { position: 3, driver_number: 44 }, { position: 4, driver_number: 81 }];
-  db.prepare('INSERT INTO results (session_key, payload) VALUES (901, ?)').run(JSON.stringify(quali));
-  db.prepare('INSERT INTO results (session_key, payload) VALUES (902, ?)').run(JSON.stringify(race));
+  await q.run('INSERT INTO results (session_key, payload) VALUES (901, ?)', [JSON.stringify(quali)]);
+  await q.run('INSERT INTO results (session_key, payload) VALUES (902, ?)', [JSON.stringify(race)]);
 }
 
 async function main() {
-  seed();
+  await ready;
+  await seed();
   require('../server');
   await new Promise((r) => setTimeout(r, 400));
 
@@ -106,9 +107,9 @@ async function main() {
   // Auswertung: Tipps für das vergangene Rennen direkt einfügen und neu berechnen
   // Anna: Pole 16 (+3), P1=1 exakt (+5), P2=44 Podium falscher Platz (+2), P3=81 daneben (0) => 10
   // Ben:  Pole 1 (0),  P1=16 Podium falscher Platz (+2), P2=1 Podium falscher Platz (+2), P3=44 exakt (+5) => 9
-  db.prepare('INSERT INTO tips (user_id, meeting_key, pole_driver, p1_driver, p2_driver, p3_driver) VALUES (1, 900, 16, 1, 44, 81)').run();
-  db.prepare('INSERT INTO tips (user_id, meeting_key, pole_driver, p1_driver, p2_driver, p3_driver) VALUES (2, 900, 1, 16, 1, 44)').run();
-  recomputeMeeting(900);
+  await q.run('INSERT INTO tips (user_id, meeting_key, pole_driver, p1_driver, p2_driver, p3_driver) VALUES (1, 900, 16, 1, 44, 81)');
+  await q.run('INSERT INTO tips (user_id, meeting_key, pole_driver, p1_driver, p2_driver, p3_driver) VALUES (2, 900, 1, 16, 1, 44)');
+  await recomputeMeeting(900);
 
   r = await call('anna', 'GET', '/api/leaderboard');
   const rows = r.data.rows;
