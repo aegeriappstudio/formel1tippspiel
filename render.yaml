@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: formel1-tippspiel
+    runtime: node
+    plan: starter
+    buildCommand: echo "kein Build noetig"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: tippspiel-data
+      mountPath: /var/data
+      sizeGB: 1

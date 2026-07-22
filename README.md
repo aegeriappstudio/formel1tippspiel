@@ -64,13 +64,33 @@ npm test
 Startet den Server auf einem Testport und prüft Registrierung, Login,
 Tippabgabe, Fristen-Sperren, Auswertung und Rangliste.
 
-## Deployment-Tipp
+## Deployment auf Render.com (empfohlen)
 
-Fürs Büro reicht ein kleiner Server/Raspberry Pi/Container im Netzwerk:
+Das Repo enthält eine fertige `render.yaml` (Blueprint) mit persistentem
+Speicher für die Datenbank. So geht's:
+
+1. Konto auf [render.com](https://render.com) erstellen (Login mit GitHub).
+2. Im Dashboard **New → Blueprint** wählen.
+3. Dieses GitHub-Repo (`formel1tippspiel`) verbinden und auswählen.
+4. Render liest die `render.yaml` und zeigt den Service an → **Apply** klicken.
+5. Nach ein paar Minuten läuft die App unter
+   `https://formel1-tippspiel.onrender.com` (URL steht im Dashboard) —
+   HTTPS inklusive. Diesen Link einfach an die Kollegen schicken.
+
+Wichtig:
+
+- Der **Starter-Plan** (ca. 7 $/Monat) ist nötig, weil die SQLite-Datenbank
+  eine persistente Disk braucht. Auf dem Free-Plan gehen bei jedem Neustart
+  alle Tipps und Konten verloren.
+- Jeder Push auf den verbundenen Branch deployt automatisch neu.
+- **Als Erstes selbst registrieren** — der erste Benutzer wird Admin.
+
+## Alternative: Docker (eigener Server / VPS / Firmenserver)
 
 ```bash
-PORT=8080 node server.js
+docker compose up -d
 ```
 
-Bei öffentlichem Hosting einen Reverse-Proxy mit HTTPS davorschalten
-(z. B. Caddy oder nginx).
+Die App läuft dann auf Port 3000, die Datenbank liegt im Docker-Volume
+`tippspiel-data`. Bei öffentlichem Hosting einen Reverse-Proxy mit HTTPS
+davorschalten (z. B. Caddy oder nginx).
